@@ -97,6 +97,9 @@
   min-height:42px;
   border-radius:999px;
   flex:none;
+  /* Borde marcado en todas las piezas del fondo. Cambia el color/grosor aquí. */
+  box-sizing:border-box;
+  border:2.5px solid var(--bg-borde, rgba(84,100,120,.65));
 }
 
 .track i.solid{background:rgba(63,174,88,.45);}
