@@ -1,0 +1,20 @@
+/* =====================================================
+   TABLET / iPad — MISMA VISTA QUE EL CELULAR
+   -----------------------------------------------------
+   En tablet (vertical u horizontal) se usa exactamente el diseño móvil
+   (css 17, 18 y 19). Aquí solo se centra una columna del ancho de un
+   teléfono grande para que nada se vea estirado.
+   Para hacerla más angosta o más ancha cambia --qv-col.
+   En celular (≤560px) no cambia nada: el cálculo da los márgenes originales.
+   ===================================================== */
+@media (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){
+  :root{
+    --qv-col:560px;
+    --m-left:max(16px, calc((100vw - var(--qv-col)) / 2));
+    --m-right:max(38px, calc((100vw - var(--qv-col)) / 2));
+  }
+  /* anula los topes de ancho del diseño de escritorio */
+  .content,.sec-channels .ch-content,.closing,.sec-how .content{max-width:none;width:100%;}
+  /* canales: mismo espaciado que en celular (antes la tablet los separaba más) */
+  .ch-grid{gap:.5rem;}
+}

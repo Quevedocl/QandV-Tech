@@ -97,7 +97,7 @@
   50% { transform: scale(1.06); }
 }
 
-@media (max-width:980px){
+@media (max-width:980px), (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){
   .content{padding:clamp(104px,16vh,140px) 8vw 70px;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;}
   .grid{gap:.9rem;}
   .card{padding:1.2rem 1.1rem;border-radius:15px;}
@@ -123,7 +123,7 @@
 .scroll-hint.hide{opacity:0;}
 .scroll-hint svg{width:18px;height:18px;animation:hintBounce 1.9s ease-in-out infinite;}
 @keyframes hintBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(5px);}}
-@media (max-width:720px){.scroll-hint{bottom:14px;font-size:.72rem;}}
+@media (max-width:720px), (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){.scroll-hint{bottom:14px;font-size:.72rem;}}
 
 
 

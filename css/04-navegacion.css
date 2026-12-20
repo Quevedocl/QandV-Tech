@@ -60,7 +60,7 @@
 }
 .dot.nav-dot:hover::after,.dot.nav-dot:focus-visible::after{opacity:1;transform:translateY(-50%) translateX(0);}
 
-@media (max-width:720px){
+@media (max-width:720px), (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){
   .dots{right:10px;gap:12px;}
   .dot{width:16px;height:16px;}
   .dot.is-current { width: 24px; height: 24px; }

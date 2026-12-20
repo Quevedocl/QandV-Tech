@@ -6,7 +6,7 @@
    - el contenido nunca queda bajo el logo, la burbuja ni los puntos laterales
    - cada sección se desplaza por dentro si no cabe en la pantalla
    ===================================================== */
-@media (max-width:720px){
+@media (max-width:720px), (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){
 
   /* ---- Logo (arriba) y burbuja de preguntas (abajo) más compactos ---- */
   .genie.is-logo{left:14px !important;top:max(12px,env(safe-area-inset-top)) !important;}
@@ -119,12 +119,6 @@
   .hero-badges{display:none;}
 }
 
-/* ---- Tablet vertical ---- */
-@media (min-width:721px) and (max-width:980px) and (min-height:521px){
-  .qv-stage{--w:130px;height:calc(var(--h) + 24px);}
-  .hero{gap:1rem;padding-top:100px;padding-bottom:70px;}
-}
-
 @media (max-width:340px){
   .hero-actions .btn{font-size:.86rem;gap:7px;padding-inline:10px;}
 }
@@ -154,7 +148,7 @@
    Todo cabe en una sola pantalla: sin recortes abajo (barra del navegador),
    sin que los puntos laterales toquen el recuadro y sin tarjeta gigante.
    ===================================================== */
-@media (max-width:720px) and (orientation:portrait){
+@media (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){
   .section{height:100dvh;}
   .hero{
     justify-content:center;gap:8px;

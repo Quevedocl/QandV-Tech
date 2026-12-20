@@ -1,14 +1,14 @@
 /* =====================================================
-   Ajustes SOLO para celular vertical (≤720px):
+   Ajustes SOLO para celular vertical y tablet (iPad):
    - Preguntas frecuentes en acordeón (toca una pregunta para ver la respuesta)
    - Puntos indicadores del carrusel de reseñas
-   En computador y tablet este archivo no hace nada: sale apenas detecta
-   que la pantalla no es de celular, y el CSS móvil tampoco se aplica ahí.
+   En computador este archivo no hace nada: sale apenas detecta
+   que la pantalla no es de celular/tablet, y el CSS móvil tampoco se aplica ahí.
    ===================================================== */
 (function(){
   'use strict';
 
-  var mq = window.matchMedia('(max-width:720px) and (orientation:portrait)');
+  var mq = window.matchMedia('(max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse)');
   var iniciado = false;
 
   function iniciar(){

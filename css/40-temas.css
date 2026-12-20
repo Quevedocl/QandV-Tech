@@ -12,7 +12,7 @@
 }
 .qv-tema-pill.out{opacity:0;transform:translate(-50%,-14px);}
 @keyframes qvPillIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9);}}
-@media (max-width:720px){.qv-tema-pill{left:auto;right:56px;transform:none;font-size:.74rem;padding:6px 12px;}
+@media (max-width:720px), (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){.qv-tema-pill{left:auto;right:56px;transform:none;font-size:.74rem;padding:6px 12px;}
   .qv-tema-pill.out{transform:translateY(-14px);} @keyframes qvPillIn{from{opacity:0;transform:translateY(-16px);}}}
 
 .qv-tema-layer{position:fixed;left:0;top:0;right:0;height:100vh;height:100lvh;z-index:70;pointer-events:none;overflow:hidden;contain:strict;}

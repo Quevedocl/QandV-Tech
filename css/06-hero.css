@@ -102,7 +102,7 @@
 }
 .card-tap strong{display:block;color:#fff;font-family:var(--display);font-size:.92rem;margin-bottom:2px;font-weight:600;}
 
-@media (max-width:980px){
+@media (max-width:980px), (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){
   .hero{grid-template-columns:1fr;gap:1.8rem;padding:clamp(104px,17vh,140px) 8vw 40px;align-content:center;overflow-y:auto;}
   .hero-right{order:-1;}
   .card3d{width:190px;height:250px;}

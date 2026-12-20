@@ -7,7 +7,7 @@
    ===================================================== */
 .t-short{display:none;}
 
-@media (max-width:720px) and (orientation:portrait){
+@media (max-width:1100px) and (orientation:portrait), (orientation:landscape) and (min-height:700px) and (pointer:coarse){
 
   .t-full{display:none;}
   .t-short{display:inline;}
