@@ -123,3 +123,7 @@
   background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.75) 0%, rgba(255,255,255,.4) 60%, rgba(255,255,255,.1) 100%);
 }
 
+/* Celular y tablet: la trama de puntos queda quieta (otra capa animada que podía pestañear) */
+@media (pointer:coarse){
+  .halftone::before{animation:none;will-change:auto;}
+}
