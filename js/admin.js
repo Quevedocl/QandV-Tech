@@ -7,7 +7,9 @@
   function campo(l, id, v, o) { o = o || {}; return h('label', { class: o.full ? 'full' : '' }, [l, h('input', { type: o.type || 'text', id: id, value: v || '', placeholder: o.ph || '', autocomplete: 'off' }), o.hint ? h('span', { class: 'hint', text: o.hint }) : null]); }
   function cabecera(s) {
     return h('div', { class: 'ad-top' }, [h('img', { src: '../images/logo.jpg', alt: 'Q&V' }), h('div', {}, [h('h1', { text: 'Panel de clientes' }), h('small', { text: s.email + (D.remoto ? '' : ' · modo demostración') })]), h('span', { class: 'sp' }),
-      h('button', { class: 'btn2 g', text: 'Salir', onclick: function () { D.salir().then(login); } })]);
+      h('details', { class: 'ad-menu' }, [h('summary', { text: '⋮', 'aria-label': 'Más opciones' }), h('div', {}, [
+        h('button', { class: 'btn2 g', text: '🐾 Mascotas', onclick: function () { location.href = '../mascotas/'; } }),
+        h('button', { class: 'btn2 g', text: 'Salir', onclick: function () { D.salir().then(login); } })])])]);
   }
 
   function login() {

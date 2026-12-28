@@ -93,3 +93,6 @@ html,body{touch-action:manipulation;-webkit-touch-callout:none;}
 .acd-inner{overflow:hidden;min-height:0;padding:0 16px;opacity:0;transition:opacity .25s}
 .acd.abierto .acd-inner{opacity:1;padding-bottom:16px}
 .acd-activo{display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:16px;padding:0 4px}
+
+.ad-menu{position:relative}.ad-menu summary{list-style:none;cursor:pointer;font-size:1.8rem;line-height:1;padding:8px 14px}.ad-menu summary::-webkit-details-marker{display:none}
+.ad-menu>div{position:absolute;right:0;top:100%;z-index:30;display:grid;gap:8px;min-width:170px;padding:10px;background:#fff;border-radius:12px;box-shadow:0 12px 30px -10px rgba(0,0,0,.35)}
