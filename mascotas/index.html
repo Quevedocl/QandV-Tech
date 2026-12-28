@@ -34,6 +34,23 @@ fieldset{border:0;padding:0;margin:0}
 .lost{background:var(--alert);color:var(--bg);padding:14px;border-radius:10px;text-align:center;font-weight:600}
 dt{color:var(--mute);margin-top:10px}dd{margin:0;overflow-wrap:anywhere}
 code{overflow-wrap:anywhere}
+:root{--bg:#faf7f2;--card:#fff;--ink:#132a1f;--mute:#5d6d63;--brand:#1f4a33;--on:#fff;--tag:#e8ecd5;--alert:#b3261e;--line:#e4e0d6;color-scheme:light}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;background:var(--brand);color:#fff;margin:-16px -16px 14px;padding:14px 16px}.top small{display:block}.top span{background:#3d7a45;border-radius:99px;padding:6px 12px;font-size:.85rem}
+.hero{position:relative;text-align:center;font-size:5rem}.hero img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;display:block}.hero button{position:absolute;left:12px;bottom:12px;background:#132a1fcc;color:#fff;border:0;border-radius:10px;padding:8px 12px}
+.stats{display:flex;background:#eef0e4;border-radius:14px;padding:10px 0;margin:12px 0;text-align:center}.stats div{flex:1;min-width:0}.stats small{display:block}
+.wide{display:block;width:100%;text-align:center;margin:8px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}.tabs button{padding:11px;border:0;border-radius:10px;background:#efede8;color:var(--ink);font:600 .95rem Figtree,sans-serif}.tabs .on{background:var(--brand);color:#fff}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dl dt,dl dd{margin:0}
+ul{list-style:none;padding:0}
+.warn{background:#f8dfe0;color:var(--alert);border-radius:14px;padding:16px;margin:14px 0;text-align:center}
+.thanks{background:var(--tag);border-radius:16px;padding:16px;text-align:center;margin:16px 0}
+footer{background:var(--brand);color:#fff;margin:0 -16px -16px;padding:20px 16px;text-align:center}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips label{margin:0}.chips input{position:absolute;opacity:0;width:1px}.chips span{display:block;padding:10px 16px;border:2px solid var(--line);border-radius:99px}.chips :checked+span{background:var(--brand);border-color:var(--brand);color:#fff}.chips :focus-visible+span{outline:3px solid #e0a52b}
+.drop{display:block;border:2px dashed var(--brand);border-radius:16px;text-align:center;padding:18px;cursor:pointer}.drop img{max-width:100%;max-height:220px;border-radius:10px}
+.bar{height:6px;background:var(--line);border-radius:9px}.bar i{display:block;height:100%;background:var(--brand);border-radius:9px}
+summary{padding:12px 0;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -52,51 +69,70 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
 const pic=p=>p.foto?`<img class="photo" src="${esc(p.foto)}" alt="Foto de ${esc(p.nombre)}">`:`<div class="photo">🐾</div>`;
 
-const F=[
-['La mascota',[['nombre','Nombre','req'],['especie','Especie',['Perro','Gato','Otra']],['raza','Raza o mestizo'],['sexo','Sexo',['Macho','Hembra']],['edad','Fecha de nacimiento o edad'],['color','Color'],['tamano','Tamaño',['Pequeño','Mediano','Grande']],['peso','Peso (opcional)']]],
-['Identificación',[['chip','Número de microchip'],['registro','Número de registro'],['esteril','Esterilizado/a',['Sin información','Sí','No']],['senas','Señas particulares','area']]],
-['Salud',[['alergias','Alergias'],['enfermedades','Enfermedades o condiciones'],['medicamentos','Medicamentos actuales'],['especial','Cuidados especiales (se muestra como advertencia)','area'],['vet','Veterinario'],['vetTel','Teléfono del veterinario'],['vacunas','Vacunas, desparasitación y próximos controles','area'],['pubMed','Mostrar salud en la ficha pública','check']]],
-['Comportamiento',[['caracter','¿Cómo es con personas, perros y gatos?','area'],['indicacion','Indicaciones para quien la encuentre','area'],['comida','Alimentación y horarios','area']]],
-['Tu contacto',[['dueno','Tu nombre','req'],['pubNom','Mostrar mi nombre en la ficha','check'],['tel','Teléfono con código de país','req'],['tel2','Teléfono alternativo'],['email','Correo (no se publica)'],['ciudad','Comuna y ciudad'],['emergencia','Teléfono de emergencia']]]
-];
-function field([k,l,t],p){
- const v=esc(p[k]);
- if(Array.isArray(t))return`<label>${l}<select name="${k}">${t.map(o=>`<option ${p[k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
- if(t==='area')return`<label>${l}<textarea name="${k}">${v}</textarea></label>`;
- if(t==='check')return`<label><input type="checkbox" name="${k}" ${p[k]?'checked':''}>${l}</label>`;
- return`<label>${l}<input name="${k}" value="${v}" ${t==='req'?'data-req':''}></label>`;
-}
+const chips=(k,l,o,p)=>`<p><b>${l}</b></p><div class="chips">${o.map(x=>`<label><input type="radio" name="${k}" value="${x}" ${p[k]===x?'checked':''}><span>${x}</span></label>`).join('')}</div>`;
+const inp=(k,l,p,a='')=>`<label>${l}<input name="${k}" value="${esc(p[k])}" ${a}></label>`;
+const area=(k,l,p)=>`<label>${l}<textarea name="${k}" rows="2">${esc(p[k])}</textarea></label>`;
+const chk=(k,l,p)=>`<label><input type="checkbox" name="${k}" ${!p.id||p[k]?'checked':''}>${l}</label>`;
+const shrink=(file,max,q)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.onerror=no;i.src=URL.createObjectURL(file)});
+const YN=['Sí','No','No sé'];
 function form(id){
- const p=pets.find(x=>x.id===id)||{};let step=0,foto=p.foto;
- app.innerHTML=`<h1>${p.id?'Editar ficha':'Registrar mascota'}</h1><form class="box" novalidate>${F.map(([t,fs],i)=>`<fieldset ${i?'hidden':''}><h2>${i+1} de ${F.length}: ${t}</h2>${i?'':'<label>Foto<input type="file" accept="image/*" id="file"></label>'}${fs.map(f=>field(f,p)).join('')}</fieldset>`).join('')}<p id="msg" role="alert"></p><button type="button" class="btn alt" id="back">Atrás</button><button class="btn" id="next">Continuar</button></form>`;
- const f=app.querySelector('form'),sets=f.querySelectorAll('fieldset'),msg=f.querySelector('#msg'),back=f.querySelector('#back'),next=f.querySelector('#next');
- const show=()=>{sets.forEach((s,i)=>s.hidden=i!==step);back.hidden=!step;next.textContent=step===F.length-1?'Guardar ficha':'Continuar';msg.textContent=''};show();
- back.onclick=()=>{step--;show()};
- f.querySelector('#file').onchange=e=>{const file=e.target.files[0];if(!file)return;const img=new Image();img.onload=()=>{const s=Math.min(1,500/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.75)};img.onerror=()=>msg.textContent='No se pudo leer la foto. Prueba con una JPG o PNG.';img.src=URL.createObjectURL(file)};
+ const p=pets.find(x=>x.id===id)||{};let step=0,foto=p.foto,fotos=p.fotos||[],busy=0;
+ const S=[
+ ['Tu mascota',`<label class="drop"><input type="file" accept="image/*" id="file" hidden><span id="prev">${foto?`<img src="${esc(foto)}" alt="">`:'📷<br>Toca para poner su foto'}</span></label>${inp('nombre','Nombre *',p)}${chips('especie','Es un',['Perro','Gato','Otra'],p)}${chips('sexo','Sexo',['Macho','Hembra'],p)}${chips('tamano','Tamaño',['Pequeño','Mediano','Grande'],p)}${inp('raza','Raza',p,'placeholder="Ej: mestizo"')}${inp('color','Color',p)}${inp('nacimiento','Fecha de nacimiento',p,'type="date"')}${inp('edad','¿No la sabes? Edad aproximada',p,'placeholder="Ej: 3 años"')}`],
+ ['¿A quién avisar?',`${inp('dueno','Tu nombre *',p,'autocomplete="name"')}${inp('tel','Tu WhatsApp *',{tel:p.tel||'+56 9 '},'type="tel"')}${inp('ciudad','Comuna y ciudad',p)}${inp('emergencia','Otro teléfono de emergencia',p,'type="tel"')}${chk('pubNom','Mostrar mi nombre en la ficha',p)}`],
+ ['Extras (opcional)',`<details><summary>Salud</summary>${inp('peso','Peso en kg',p,'inputmode="decimal"')}${inp('chip','Número de microchip',p)}${area('alergias','Alergias',p)}${area('enfermedades','Enfermedades',p)}${area('medicamentos','Medicamentos',p)}${area('especial','Cuidado especial urgente',p)}${inp('vet','Veterinario',p)}${inp('vetTel','Teléfono veterinario',p,'type="tel"')}${area('vacunas','Vacunas y controles (privado)',p)}${chk('pubMed','Mostrar salud en la ficha',p)}</details><details><summary>Comportamiento</summary>${chips('s_personas','¿Sociable con personas?',YN,p)}${chips('s_perros','¿Bien con perros?',YN,p)}${chips('s_gatos','¿Bien con gatos?',YN,p)}${chips('s_miedo','¿Tiene miedos?',YN,p)}${area('indicacion','Si alguien la encuentra, debe saber…',p)}</details><details><summary>Más fotos (hasta 3)</summary><label>Elegir fotos<input type="file" accept="image/*" id="more" multiple></label><p id="count">${fotos.length} guardadas</p></details>`]];
+ app.innerHTML=`<h1>${p.id?'Editar ficha':'Nueva mascota'}</h1><form class="box" novalidate><div class="bar"><i></i></div>${S.map(([t,c],i)=>`<fieldset><h2>${t}</h2>${c}</fieldset>`).join('')}<p id="msg" role="alert"></p><button type="button" class="btn alt" id="back">Atrás</button><button class="btn" id="next">Continuar</button></form>`;
+ const f=app.querySelector('form'),$=s=>f.querySelector(s),sets=f.querySelectorAll('fieldset'),msg=$('#msg');
+ const show=()=>{sets.forEach((s,i)=>s.hidden=i!==step);$('#back').hidden=!step;$('#next').textContent=step===2?'Guardar ficha':'Continuar';$('.bar i').style.width=(step+1)/3*100+'%';msg.textContent='';scrollTo(0,0)};show();
+ $('#back').onclick=()=>{step--;show()};
+ const photos=async(files,max,q,done)=>{busy++;try{done(await Promise.all([...files].map(x=>shrink(x,max,q))))}catch(e){msg.textContent='No se pudo leer la foto. Prueba con otra.'}busy--};
+ $('#file').onchange=e=>e.target.files[0]&&photos([e.target.files[0]],600,.75,([u])=>{foto=u;$('#prev').innerHTML=`<img src="${u}" alt="">`});
+ $('#more').onchange=e=>photos([...e.target.files].slice(0,3),500,.65,u=>{fotos=u;$('#count').textContent=u.length+' listas para guardar'});
  f.onsubmit=e=>{e.preventDefault();
-  if([...sets[step].querySelectorAll('[data-req]')].some(i=>!i.value.trim()))return msg.textContent=step?'Escribe tu nombre y teléfono.':'Escribe el nombre de la mascota.';
-  if(step<F.length-1){step++;return show()}
-  const d={...Object.fromEntries(new FormData(f)),id:p.id||newId(),foto,perdida:p.perdida,collar:p.collar,act:new Date().toLocaleDateString('es-CL')};
-  next.disabled=true;msg.textContent='Guardando…';
-  put(d).then(()=>location.hash='ficha-'+d.id).catch(e=>{next.disabled=false;msg.textContent='No se pudo guardar: '+e.message})};
+  if(busy)return msg.textContent='Espera un momento, preparando la foto…';
+  const v=k=>f.elements[k].value.trim();
+  if(step===0&&!v('nombre'))return msg.textContent='Falta el nombre de tu mascota.';
+  if(step===1&&(!v('dueno')||v('tel').replace(/\D/g,'').length<8))return msg.textContent='Falta tu nombre o un WhatsApp válido.';
+  if(step<2){step++;return show()}
+  const d={...Object.fromEntries(new FormData(f)),id:p.id||newId(),foto,fotos,perdida:p.perdida,collar:p.collar,act:new Date().toLocaleDateString('es-CL')};
+  $('#next').disabled=true;msg.textContent='Guardando…';
+  put(d).then(()=>location.hash='ficha-'+d.id).catch(e=>{$('#next').disabled=false;msg.textContent='No se pudo guardar: '+e.message})};
 }
+function age(p){if(!p.nacimiento)return p.edad||'';const m=Math.floor((Date.now()-new Date(p.nacimiento))/2629800000);return m<12?m+' meses':m<24?'1 año':Math.floor(m/12)+' años'}
 async function ficha(id){
  let p;app.textContent='Cargando…';
  try{const r=await fetch(C.SUPABASE_URL+'/rest/v1/rpc/get_mascota',{method:'POST',headers:{apikey:C.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_codigo:id})});if(!r.ok)throw 0;p=await r.json()}
  catch(e){app.innerHTML='<h2>No se pudo cargar la ficha</h2><p>Revisa tu conexión y vuelve a abrir el enlace.</p>';return}
  if(!p){app.innerHTML='<h2>Ficha no encontrada</h2><p>Este enlace no está activo.</p>';return}
- const rows=a=>a.filter(([k])=>p[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(p[k])}</dd>`).join('');
- const tel=v=>String(v||'').replace(/[^\d+]/g,'');
- app.innerHTML=`${p.perdida?'<div class="lost">Estoy extraviada. Por favor avisa a mi familia.</div>':''}<div class="center">${pic(p)}<h1>Hola, soy ${esc(p.nombre)}</h1><p>Si me encontraste, ayúdame a volver con mi familia.</p><a class="btn" href="tel:${tel(p.tel)}">Llamar a mi familia</a>${p.emergencia?`<a class="btn alt" href="tel:${tel(p.emergencia)}">Contacto de emergencia</a>`:''}</div>
- ${p.pubMed&&p.especial?`<div class="lost">Cuidado especial: ${esc(p.especial)}</div>`:''}
- <dl class="box">${rows([['especie','Especie'],['raza','Raza'],['sexo','Sexo'],['edad','Edad'],['color','Color'],['tamano','Tamaño'],['chip','Microchip'],['senas','Señas'],['caracter','Comportamiento'],['indicacion','Indicaciones'],...(p.pubMed?[['alergias','Alergias'],['enfermedades','Condiciones'],['medicamentos','Medicamentos'],['vet','Veterinario'],['vetTel','Teléfono veterinario']]:[]),...(p.pubNom?[['dueno','Mi familia']]:[]),['ciudad','Ubicación']])}</dl>
- <div class="box"><h2>Encontré esta mascota</h2><label>Mensaje<textarea id="txt">Encontré a ${esc(p.nombre)} y está a salvo.</textarea></label><label><input type="checkbox" id="geo">Incluir mi ubicación</label><button class="btn" id="send">Preparar aviso por WhatsApp</button><p id="out" role="status"></p></div>`;
- app.querySelector('#send').onclick=()=>{const out=app.querySelector('#out');
-  const link=extra=>out.innerHTML=`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${tel(p.tel).replace('+','')}?text=${encodeURIComponent(app.querySelector('#txt').value+extra)}">Enviar por WhatsApp</a>`;
-  const fail=()=>{link('');out.insertAdjacentHTML('beforeend','<br>No se obtuvo la ubicación; el aviso va sin ella.')};
-  if(!app.querySelector('#geo').checked)return link('');
-  out.textContent='Buscando ubicación…';
-  navigator.geolocation?navigator.geolocation.getCurrentPosition(g=>link(` https://maps.google.com/?q=${g.coords.latitude},${g.coords.longitude}`),fail,{timeout:8000}):fail()};
+ const tel=v=>String(v||'').replace(/[^\d+]/g,''),wa=t=>`https://wa.me/${tel(p.tel).replace('+','')}?text=${encodeURIComponent(t)}`;
+ const card=(t,a)=>{const r=a.filter(x=>x[1]).map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join('');return`<div class="box"><h3>${t}</h3>${r?`<dl>${r}</dl>`:'<p>Sin información registrada.</p>'}</div>`};
+ const yn=(k,si,no)=>p[k]==='Sí'?`<li>✅ ${si}</li>`:p[k]==='No'?`<li>${k==='s_miedo'?'✅':'⚠️'} ${no}</li>`:'';
+ const gal=p.fotos||[];
+ const tabs=[
+ ['🐾 Información',card('Información básica',[['Raza',p.raza],['Sexo',p.sexo],['Nacimiento',p.nacimiento&&p.nacimiento.split('-').reverse().join('/')],['Color',p.color],['Tamaño',p.tamano]])+card('🏠 Mi familia',[['Nombre',p.pubNom&&p.dueno],['Teléfono',p.tel],['Ciudad',p.ciudad]])],
+ ['💚 Salud',(p.pubMed&&p.especial?`<div class="warn"><b>⚠️ Importante</b><br>${esc(p.especial)}</div>`:'')+(p.pubMed?card('Información médica',[['Alergias',p.alergias],['Enfermedades',p.enfermedades],['Medicamentos',p.medicamentos],['Veterinario',p.vet],['Teléfono vet.',p.vetTel]]):'<div class="box">La familia no publicó datos de salud.</div>')],
+ ['🦴 Carácter',`<div class="box"><h3>Características</h3><ul>${yn('s_personas','Sociable con personas','No es sociable con personas')+yn('s_perros','Se lleva bien con perros','No se lleva bien con perros')+yn('s_gatos','Se lleva bien con gatos','No se lleva bien con gatos')+yn('s_miedo','Tiene miedos','No tiene miedos conocidos')}</ul><p>${esc(p.indicacion||p.caracter||'')}</p></div>`],
+ ['🖼️ Galería',`<div class="box gal">${[p.foto,...gal].filter(Boolean).map(u=>`<img src="${esc(u)}" alt="Foto de ${esc(p.nombre)}">`).join('')||'Sin fotos.'}</div>`]];
+ app.innerHTML=`<div class="top"><div><b>🐾 Q&V PET ID</b><small>Siempre juntos</small></div><span>${p.perdida?'🚨 Extraviada':'🛡️ Perfil activo'}</span></div>
+ ${p.perdida?'<div class="lost">Estoy extraviada. Por favor avisa a mi familia.</div>':''}
+ <div class="hero">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}">`:'🐾'}${gal.length?`<button id="more">📷 Ver más fotos (${gal.length})</button>`:''}</div>
+ <h1>${esc(p.nombre)} 🐾</h1><p><b>${[p.raza||p.especie,p.sexo,age(p)].filter(Boolean).map(esc).join(' • ')}</b></p>
+ <p>¡Hola! Soy ${esc(p.nombre)}. Si me encontraste, por favor comunícate con mi familia. ❤️ Gracias por tu ayuda.</p>
+ <div class="stats">${[['⚖️','Peso',p.peso&&parseFloat(p.peso)+' kg'],['📏','Tamaño',p.tamano],['🎨','Color',p.color],['💾','Microchip',p.chip&&'Registrado']].filter(x=>x[2]).map(([i,l,v])=>`<div>${i}<small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>
+ <a class="btn wide" href="${wa('Hola, escribo por '+p.nombre)}" target="_blank" rel="noopener">💬 Contactar a mi dueño</a>
+ <button class="btn alt wide" data-found>📍 Avisar que me encontraste</button><p id="out" role="status"></p>
+ <a class="btn alt wide" href="tel:${tel(p.tel)}">📞 Llamar</a>${p.emergencia?`<a class="btn alt wide" href="tel:${tel(p.emergencia)}">🚑 Contacto de emergencia</a>`:''}
+ <div class="tabs">${tabs.map(([t],i)=>`<button data-t="${i}">${t}</button>`).join('')}</div>${tabs.map(([,c])=>`<section>${c}</section>`).join('')}
+ <div class="thanks"><h3>Gracias por ayudar</h3><p>Tu acción puede hacer la diferencia para que ${esc(p.nombre)} vuelva a casa.</p><button class="btn wide" data-found>✓ La encontré, avisar</button></div>
+ <footer><b>🐾 Q&V PET ID</b><br>Identificación inteligente para tu mascota<br>Q&V Tech · qvtech.lat</footer>`;
+ const bs=app.querySelectorAll('[data-t]'),ss=app.querySelectorAll('section'),tab=n=>{ss.forEach((s,i)=>s.hidden=i!==n);bs.forEach((b,i)=>b.classList.toggle('on',i===n))};tab(0);
+ bs.forEach((b,i)=>b.onclick=()=>tab(i));
+ const more=app.querySelector('#more');if(more)more.onclick=()=>{tab(3);ss[3].scrollIntoView()};
+ app.querySelectorAll('[data-found]').forEach(b=>b.onclick=()=>{const out=app.querySelector('#out');out.scrollIntoView({block:'center'});
+  const link=(x,n='')=>out.innerHTML=`${n}<a class="btn wide" target="_blank" rel="noopener" href="${wa('Encontré a '+p.nombre+'. '+x)}">Enviar aviso por WhatsApp</a>`;
+  out.textContent='Buscando tu ubicación… (puedes rechazarla)';
+  const no=()=>link('','El aviso irá sin ubicación.');
+  navigator.geolocation?navigator.geolocation.getCurrentPosition(g=>link(`Estoy aquí: https://maps.google.com/?q=${g.coords.latitude},${g.coords.longitude}`),no,{timeout:8000}):no()});
 }
 function panel(){
  app.innerHTML=`<h1>Mis mascotas</h1>${pets.length?'':'<div class="box">Aún no tienes mascotas. <a href="#registrar">Registra la primera</a>.</div>'}${pets.map(p=>`<div class="box" data-id="${p.id}"><h2>${esc(p.nombre)}</h2><p>${p.perdida?'Marcada como extraviada':'En casa'}. Collar: ${p.collar?'vinculado':'sin vincular'}. Actualizada el ${esc(p.act)}.</p><a class="btn" href="#ficha-${p.id}">Ver ficha</a><a class="btn alt" href="#editar-${p.id}">Editar</a><button class="btn alt" data-a="perdida">${p.perdida?'Ya apareció':'Marcar extraviada'}</button><button class="btn alt" data-a="collar">${p.collar?'Desvincular collar':'Vincular collar'}</button><button class="btn alt" data-a="del">Eliminar</button><p role="status"></p></div>`).join('')}`;

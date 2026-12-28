@@ -13,7 +13,7 @@ create or replace function public.get_mascota(p_codigo text) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select (select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb)
           from jsonb_each(m.datos) e
-          where e.key = any (array['nombre','foto','perdida','especie','raza','sexo','edad','color','tamano','chip','senas','caracter','indicacion','ciudad','tel','emergencia','pubMed','pubNom'])
+          where e.key = any (array['nombre','foto','fotos','peso','nacimiento','s_personas','s_perros','s_gatos','s_miedo','perdida','especie','raza','sexo','edad','color','tamano','chip','senas','caracter','indicacion','ciudad','tel','emergencia','pubMed','pubNom'])
              or (m.datos ? 'pubMed' and e.key = any (array['especial','alergias','enfermedades','medicamentos','vet','vetTel']))
              or (m.datos ? 'pubNom' and e.key = 'dueno'))
   from public.mascotas m where m.codigo = upper(p_codigo);
