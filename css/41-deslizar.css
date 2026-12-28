@@ -1,0 +1,38 @@
+/* Indicador "Desliza para ver más": visible en todas las secciones menos la última (PC, tablet y celular) */
+.sections-wrap ~ .scroll-hint#hint{
+  display:flex;flex-direction:row;align-items:center;gap:8px;white-space:nowrap;
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);
+  padding:8px 14px 8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.94);color:var(--green-dark);
+  font:600 .78rem/1 inherit;font-family:inherit;
+  box-shadow:0 12px 26px -16px rgba(15,61,30,.55);
+  opacity:1;pointer-events:auto;cursor:pointer;
+  transition:opacity .35s,visibility .35s;
+}
+.sections-wrap ~ .scroll-hint#hint.hide{opacity:0;visibility:hidden;pointer-events:none;}
+#hint svg{width:18px;height:18px;animation:qvBajar 1.6s ease-in-out infinite;}
+@keyframes qvBajar{0%,100%{transform:translateY(-2px);}50%{transform:translateY(3px);}}
+@media (max-width:1100px) and (orientation:portrait){
+  .sections-wrap ~ .scroll-hint#hint{font-size:.72rem;padding:7px 12px 7px 14px;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);}
+  .section .hero{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 56px);}
+}
+/* Celular acostado: solo la flecha, para no tapar contenido */
+@media (max-height:520px) and (max-width:980px){
+  .sections-wrap ~ .scroll-hint#hint{padding:6px;bottom:6px;}
+  #hint span{display:none;}
+}
+@media (prefers-reduced-motion:reduce){#hint svg{animation:none;}}
+
+/* Celular y tablet vertical: desde la 2ª sección, solo la flecha a la derecha para no chocar con la burbuja */
+@media (max-width:1100px) and (orientation:portrait), (max-height:520px) and (max-width:980px){
+  .sections-wrap ~ .scroll-hint#hint.mini{left:auto;right:8px;transform:none;padding:7px;}
+  #hint.mini span{display:none;}
+}
+
+/* Última sección en móvil: entrada suave y sin animaciones infinitas, para evitar el parpadeo */
+@media (max-width:1100px) and (orientation:portrait), (pointer:coarse){
+  #contacto .closing.reveal > *{transform:none;}
+  #contacto.is-active .closing.reveal > *{animation:qvSuave .45s ease-out .2s both;}
+  #contacto .closing .btn-primary{animation:none;}
+}
+@keyframes qvSuave{from{opacity:0;}to{opacity:1;}}

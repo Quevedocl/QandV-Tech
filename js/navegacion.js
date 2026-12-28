@@ -208,10 +208,13 @@
       detail: { prev: prevIndex, next: current, total: total }
     }));
 
-    hint.classList.toggle('hide', current !== 0);
+    hint.classList.toggle('hide', current === total - 1);   /* visible en todas menos la última */
+    hint.classList.toggle('mini', current > 0);
 
     setTimeout(function(){ isAnimating = false; }, DUR);
   }
+
+  hint.addEventListener('click', function(){ goTo(current + 1); hint.blur(); });
 
   /* ---------- Rueda del mouse ---------- */
   var wheelLock = false;
