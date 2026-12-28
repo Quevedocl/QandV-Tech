@@ -3,7 +3,7 @@
   "short_name": "Panel Q&V",
   "description": "Panel de clientes de Q&V Tech",
   "start_url": "./",
-  "scope": "../",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
