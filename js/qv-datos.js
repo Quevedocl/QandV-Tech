@@ -44,6 +44,7 @@
 
   QV.datos = {
     remoto: remoto,
+    api: api, /* peticiones con sesión (la usa /mascotas) */
 
     /* Lectura pública (la usa la página del cliente) */
     obtenerPublico: function (slug) {

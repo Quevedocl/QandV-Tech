@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Q&V Pet ID</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f2;--card:#fff;--ink:#10333a;--mute:#54707a;--brand:#0f5c63;--on:#fff;--tag:#f5b82e;--alert:#b3261e;--line:#c9d8d7;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c2025;--card:#143038;--ink:#e6f1f0;--mute:#9dbabf;--brand:#6cc5c4;--on:#062024;--alert:#ff8a80;--line:#2a4a52;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c2025;--card:#143038;--ink:#e6f1f0;--mute:#9dbabf;--brand:#6cc5c4;--on:#062024;--alert:#ff8a80;--line:#2a4a52;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:.2em 0 .5em}
+h1{font-size:clamp(2rem,8vw,3.4rem)}
+header,main{max-width:760px;margin:auto;padding:16px}
+header{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{margin-right:auto;font-family:'Bricolage Grotesque',sans-serif}
+a{color:var(--brand);font-weight:600}
+.btn{display:inline-block;border:2px solid var(--brand);background:var(--brand);color:var(--on);border-radius:10px;padding:10px 16px;font:600 1rem Figtree,sans-serif;text-decoration:none;cursor:pointer;margin:4px 4px 4px 0}
+.alt{background:transparent;color:var(--brand)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;margin:10px 0;font-weight:600}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+fieldset{border:0;padding:0;margin:0}
+.tag{width:230px;height:230px;border-radius:50%;background:var(--tag);color:#10333a;margin:34px auto;display:grid;place-content:center;text-align:center;position:relative;border:8px double #10333a}
+.tag:before{content:"";position:absolute;top:-36px;left:calc(50% - 22px);width:28px;height:28px;border:8px solid var(--mute);border-radius:50%}
+.tag strong{font:700 2.6rem 'Bricolage Grotesque',sans-serif}
+.photo{width:180px;height:180px;border-radius:50%;object-fit:cover;border:8px solid var(--tag);display:grid;place-items:center;font-size:4rem;margin:auto}
+.center{text-align:center}
+.lost{background:var(--alert);color:var(--bg);padding:14px;border-radius:10px;text-align:center;font-weight:600}
+dt{color:var(--mute);margin-top:10px}dd{margin:0;overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header hidden><b>Q&V Pet ID</b><a href="#panel">Mis mascotas</a><a href="#registrar">Registrar</a><a href="#salir">Salir</a></header>
+<main id="app"></main>
+<script src="../js/qv-config.js"></script>
+<script src="../js/qv-datos.js"></script>
+<script>
+const app=document.getElementById('app');
+let pets=[];
+const D=QV.datos,C=QV_CONFIG,pub=new URLSearchParams(location.search).get('id');
+const rest=async(path,opts)=>{const r=await D.api('/rest/v1/'+path,opts);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||'Error '+r.status);return r};
+const load=async()=>pets=(await (await rest('mascotas?select=codigo,datos&order=actualizado.desc')).json()).map(x=>({...x.datos,id:x.codigo}));
+const put=({id,...datos})=>rest('mascotas?on_conflict=codigo',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({codigo:id,datos,actualizado:new Date().toISOString()})});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
+const pic=p=>p.foto?`<img class="photo" src="${esc(p.foto)}" alt="Foto de ${esc(p.nombre)}">`:`<div class="photo">🐾</div>`;
+
+const F=[
+['La mascota',[['nombre','Nombre','req'],['especie','Especie',['Perro','Gato','Otra']],['raza','Raza o mestizo'],['sexo','Sexo',['Macho','Hembra']],['edad','Fecha de nacimiento o edad'],['color','Color'],['tamano','Tamaño',['Pequeño','Mediano','Grande']],['peso','Peso (opcional)']]],
+['Identificación',[['chip','Número de microchip'],['registro','Número de registro'],['esteril','Esterilizado/a',['Sin información','Sí','No']],['senas','Señas particulares','area']]],
+['Salud',[['alergias','Alergias'],['enfermedades','Enfermedades o condiciones'],['medicamentos','Medicamentos actuales'],['especial','Cuidados especiales (se muestra como advertencia)','area'],['vet','Veterinario'],['vetTel','Teléfono del veterinario'],['vacunas','Vacunas, desparasitación y próximos controles','area'],['pubMed','Mostrar salud en la ficha pública','check']]],
+['Comportamiento',[['caracter','¿Cómo es con personas, perros y gatos?','area'],['indicacion','Indicaciones para quien la encuentre','area'],['comida','Alimentación y horarios','area']]],
+['Tu contacto',[['dueno','Tu nombre','req'],['pubNom','Mostrar mi nombre en la ficha','check'],['tel','Teléfono con código de país','req'],['tel2','Teléfono alternativo'],['email','Correo (no se publica)'],['ciudad','Comuna y ciudad'],['emergencia','Teléfono de emergencia']]]
+];
+function field([k,l,t],p){
+ const v=esc(p[k]);
+ if(Array.isArray(t))return`<label>${l}<select name="${k}">${t.map(o=>`<option ${p[k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
+ if(t==='area')return`<label>${l}<textarea name="${k}">${v}</textarea></label>`;
+ if(t==='check')return`<label><input type="checkbox" name="${k}" ${p[k]?'checked':''}>${l}</label>`;
+ return`<label>${l}<input name="${k}" value="${v}" ${t==='req'?'data-req':''}></label>`;
+}
+function form(id){
+ const p=pets.find(x=>x.id===id)||{};let step=0,foto=p.foto;
+ app.innerHTML=`<h1>${p.id?'Editar ficha':'Registrar mascota'}</h1><form class="box" novalidate>${F.map(([t,fs],i)=>`<fieldset ${i?'hidden':''}><h2>${i+1} de ${F.length}: ${t}</h2>${i?'':'<label>Foto<input type="file" accept="image/*" id="file"></label>'}${fs.map(f=>field(f,p)).join('')}</fieldset>`).join('')}<p id="msg" role="alert"></p><button type="button" class="btn alt" id="back">Atrás</button><button class="btn" id="next">Continuar</button></form>`;
+ const f=app.querySelector('form'),sets=f.querySelectorAll('fieldset'),msg=f.querySelector('#msg'),back=f.querySelector('#back'),next=f.querySelector('#next');
+ const show=()=>{sets.forEach((s,i)=>s.hidden=i!==step);back.hidden=!step;next.textContent=step===F.length-1?'Guardar ficha':'Continuar';msg.textContent=''};show();
+ back.onclick=()=>{step--;show()};
+ f.querySelector('#file').onchange=e=>{const file=e.target.files[0];if(!file)return;const img=new Image();img.onload=()=>{const s=Math.min(1,500/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.75)};img.onerror=()=>msg.textContent='No se pudo leer la foto. Prueba con una JPG o PNG.';img.src=URL.createObjectURL(file)};
+ f.onsubmit=e=>{e.preventDefault();
+  if([...sets[step].querySelectorAll('[data-req]')].some(i=>!i.value.trim()))return msg.textContent=step?'Escribe tu nombre y teléfono.':'Escribe el nombre de la mascota.';
+  if(step<F.length-1){step++;return show()}
+  const d={...Object.fromEntries(new FormData(f)),id:p.id||newId(),foto,perdida:p.perdida,collar:p.collar,act:new Date().toLocaleDateString('es-CL')};
+  next.disabled=true;msg.textContent='Guardando…';
+  put(d).then(()=>location.hash='ficha-'+d.id).catch(e=>{next.disabled=false;msg.textContent='No se pudo guardar: '+e.message})};
+}
+async function ficha(id){
+ let p;app.textContent='Cargando…';
+ try{const r=await fetch(C.SUPABASE_URL+'/rest/v1/rpc/get_mascota',{method:'POST',headers:{apikey:C.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_codigo:id})});if(!r.ok)throw 0;p=await r.json()}
+ catch(e){app.innerHTML='<h2>No se pudo cargar la ficha</h2><p>Revisa tu conexión y vuelve a abrir el enlace.</p>';return}
+ if(!p){app.innerHTML='<h2>Ficha no encontrada</h2><p>Este enlace no está activo.</p>';return}
+ const rows=a=>a.filter(([k])=>p[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(p[k])}</dd>`).join('');
+ const tel=v=>String(v||'').replace(/[^\d+]/g,'');
+ app.innerHTML=`${p.perdida?'<div class="lost">Estoy extraviada. Por favor avisa a mi familia.</div>':''}<div class="center">${pic(p)}<h1>Hola, soy ${esc(p.nombre)}</h1><p>Si me encontraste, ayúdame a volver con mi familia.</p><a class="btn" href="tel:${tel(p.tel)}">Llamar a mi familia</a>${p.emergencia?`<a class="btn alt" href="tel:${tel(p.emergencia)}">Contacto de emergencia</a>`:''}</div>
+ ${p.pubMed&&p.especial?`<div class="lost">Cuidado especial: ${esc(p.especial)}</div>`:''}
+ <dl class="box">${rows([['especie','Especie'],['raza','Raza'],['sexo','Sexo'],['edad','Edad'],['color','Color'],['tamano','Tamaño'],['chip','Microchip'],['senas','Señas'],['caracter','Comportamiento'],['indicacion','Indicaciones'],...(p.pubMed?[['alergias','Alergias'],['enfermedades','Condiciones'],['medicamentos','Medicamentos'],['vet','Veterinario'],['vetTel','Teléfono veterinario']]:[]),...(p.pubNom?[['dueno','Mi familia']]:[]),['ciudad','Ubicación']])}</dl>
+ <div class="box"><h2>Encontré esta mascota</h2><label>Mensaje<textarea id="txt">Encontré a ${esc(p.nombre)} y está a salvo.</textarea></label><label><input type="checkbox" id="geo">Incluir mi ubicación</label><button class="btn" id="send">Preparar aviso por WhatsApp</button><p id="out" role="status"></p></div>`;
+ app.querySelector('#send').onclick=()=>{const out=app.querySelector('#out');
+  const link=extra=>out.innerHTML=`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${tel(p.tel).replace('+','')}?text=${encodeURIComponent(app.querySelector('#txt').value+extra)}">Enviar por WhatsApp</a>`;
+  const fail=()=>{link('');out.insertAdjacentHTML('beforeend','<br>No se obtuvo la ubicación; el aviso va sin ella.')};
+  if(!app.querySelector('#geo').checked)return link('');
+  out.textContent='Buscando ubicación…';
+  navigator.geolocation?navigator.geolocation.getCurrentPosition(g=>link(` https://maps.google.com/?q=${g.coords.latitude},${g.coords.longitude}`),fail,{timeout:8000}):fail()};
+}
+function panel(){
+ app.innerHTML=`<h1>Mis mascotas</h1>${pets.length?'':'<div class="box">Aún no tienes mascotas. <a href="#registrar">Registra la primera</a>.</div>'}${pets.map(p=>`<div class="box" data-id="${p.id}"><h2>${esc(p.nombre)}</h2><p>${p.perdida?'Marcada como extraviada':'En casa'}. Collar: ${p.collar?'vinculado':'sin vincular'}. Actualizada el ${esc(p.act)}.</p><a class="btn" href="#ficha-${p.id}">Ver ficha</a><a class="btn alt" href="#editar-${p.id}">Editar</a><button class="btn alt" data-a="perdida">${p.perdida?'Ya apareció':'Marcar extraviada'}</button><button class="btn alt" data-a="collar">${p.collar?'Desvincular collar':'Vincular collar'}</button><button class="btn alt" data-a="del">Eliminar</button><p role="status"></p></div>`).join('')}`;
+ app.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const box=b.closest('.box'),p=pets.find(x=>x.id===box.dataset.id),a=b.dataset.a,out=box.querySelector('[role=status]');
+  const before={...p};
+  if(a==='del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar eliminación';return}try{await rest('mascotas?codigo=eq.'+p.id,{method:'DELETE'});await load();panel()}catch(e){out.textContent='No se pudo eliminar.'}return}
+  else if(a==='perdida')p.perdida=!p.perdida;
+  else if(p.collar)p.collar=false;
+  else{const url='https://qvtech.lat/mascotas/?id='+p.id;
+   if(!('NDEFReader'in window)){out.innerHTML=`Este navegador no puede escribir NFC. Graba esta dirección con una app de NFC:<br><code>${url}</code>`;return}
+   try{out.textContent='Acerca el collar al teléfono…';await new NDEFReader().write({records:[{recordType:'url',data:url}]});p.collar=true}catch(e){out.textContent='No se pudo grabar el collar. Activa el NFC y vuelve a intentarlo.';return}}
+  try{await put(p);panel()}catch(e){Object.assign(p,before);out.textContent='No se pudo guardar el cambio.'}});
+}
+function login(){
+ app.innerHTML='<form class="box"><h2>Acceso privado</h2><label>Correo<input type="email" name="e" autocomplete="username" required></label><label>Clave<input type="password" name="c" autocomplete="current-password" required></label><button class="btn">Entrar</button><p role="alert"></p></form>';
+ const f=app.querySelector('form');f.onsubmit=e=>{e.preventDefault();D.entrar(f.e.value.trim(),f.c.value).then(route).catch(x=>f.querySelector('p').textContent=x.message)};
+}
+async function route(){
+ if(pub)return ficha(pub);
+ const [v,id]=location.hash.slice(1).split('-'),head=document.querySelector('header');
+ if(v==='salir'){await D.salir();location.hash='';}
+ const s=await D.sesion();head.hidden=!s;
+ if(!s)return login();
+ try{await load()}catch(e){await D.salir();head.hidden=true;login();app.insertAdjacentText('afterbegin',e.message);return}
+ v==='registrar'?form():v==='editar'?form(id):v==='ficha'?ficha(id):panel();scrollTo(0,0)}
+onhashchange=route;route();
+</script>
+</body>
+</html>
