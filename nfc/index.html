@@ -146,6 +146,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--g2);border-color
     <button class="tile" id="lockTool"><i data-i="lock"></i><div><b>Bloquear</b><small>Solo lectura, para siempre</small></div></button>
     <button class="tile" id="batchTool"><i data-i="layers"></i><div><b>Grabar en serie</b><small>Mismo contenido en varias</small></div></button>
   </div>
+  <div id="security" hidden>
+    <h3>🔒 Contraseña de la tarjeta</h3>
+    <label for="key">Contraseña (mínimo 6 caracteres)</label>
+    <input id="key" type="password" autocomplete="off">
+    <button class="btn" id="protectTool">Proteger tarjeta</button>
+    <button class="btn alt" id="unprotectTool">Quitar contraseña</button>
+  </div>
 </section>
 
 <section id="etiquetas"><h2>Mis etiquetas</h2><div id="tagList"></div></section>
@@ -173,6 +180,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--g2);border-color
   <button class="btn" id="oClose">Cancelar</button>
 </div></div>
 
+<script src="nativo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

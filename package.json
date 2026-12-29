@@ -1,0 +1,18 @@
+{
+  "name": "qv-nfc",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "preparar": "node scripts/preparar-app.mjs",
+    "sync": "npm run preparar && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capgo/capacitor-nfc": "^8.3.12"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

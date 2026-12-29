@@ -32,7 +32,7 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem('qv_nfc_' 
 const save = (k, v) => { try { localStorage.setItem('qv_nfc_' + k, JSON.stringify(v)); } catch {} };
 let tags = load('tags', []), hist = load('hist', []), cfg = load('cfg', { biz:'', base:'', demo:false });
 /* Por defecto, los enlaces apuntan a los perfiles de clientes del sitio */
-if (!cfg.base) cfg.base = new URL('../cliente/?c=', location.href).href;
+if (!cfg.base) cfg.base = window.QVNative ? 'https://qvtech.lat/cliente/?c=' : new URL('../cliente/?c=', location.href).href;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function log(action, detail) {
@@ -265,6 +265,20 @@ $('#batchTool').onclick = () => {
   if (confirm(`Se grabará: ${summary(type, d)}`)) next();
 };
 
+/* Contraseña: solo en la app nativa */
+if (window.QVNative) {
+  $('#security').hidden = false;
+  $('#key').oninput = e => QVNative.setKey(e.target.value);
+  const withKey = (method, label) => () => {
+    const key = $('#key').value;
+    if (key.length < 6) return alert('Escribe una contraseña de al menos 6 caracteres.');
+    if (method === 'protect' && !confirm('Si olvidas la contraseña no podrás volver a modificar la tarjeta. ¿Continuar?')) return;
+    operate(r => r[method](key), label, 'Contraseña');
+  };
+  $('#protectTool').onclick = withKey('protect', 'Proteger tarjeta');
+  $('#unprotectTool').onclick = withKey('unprotect', 'Quitar contraseña');
+}
+
 $('#oClose').onclick = closeSheet;
 $('#oDemo').onclick = () => { const f = demoRun; demoRun = null; f?.(); };
 
@@ -298,4 +312,4 @@ $('#importFile').onchange = async e => {
 $('#wipe').onclick = () => { if (confirm('¿Borrar todo el historial?')) { hist = []; save('hist', hist); } };
 
 banner();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!window.QVNative && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
