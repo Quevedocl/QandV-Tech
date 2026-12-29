@@ -1,0 +1,22 @@
+/* Complementos del panel de mascotas. El aspecto base es el de css/30-admin.css (panel de clientes). */
+input[type=tel],input[type=date]{font:inherit;font-weight:400;padding:.65rem .8rem;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%;min-width:0}
+input:focus,textarea:focus{outline:2px solid var(--green-bright);border-color:transparent}
+@media (pointer:coarse){input[type=tel],input[type=date]{font-size:16px}}
+[hidden]{display:none!important}
+.grid2>*{min-width:0}
+.fila .lg img{object-fit:cover}
+.fila .estado{display:block;font-size:.8rem;color:var(--green-mid);overflow-wrap:anywhere}
+.fila .estado:empty{display:none}
+.fila.perdida{border-color:#efc9c4}
+@media(min-width:621px){.fila{flex-wrap:wrap}.fila .ac{width:100%;justify-content:flex-start;padding-left:66px}}
+.chips-t{font-size:.8rem;font-weight:600;color:var(--green-dark);margin:0 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips input{position:absolute;opacity:0;width:1px}
+.chips span{display:block;padding:.5rem .95rem;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:.85rem;cursor:pointer}
+.chips :checked+span{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+.chips :focus-visible+span{outline:2px solid var(--green-bright)}
+.check{display:flex;flex-direction:row;align-items:center;gap:8px}
+#crop{text-align:center}#crop canvas{width:220px;height:220px;border-radius:50%;touch-action:none;cursor:grab;border:3px solid var(--green-bright)}
+#crop input{width:100%}
+#sug{display:grid;gap:4px}#sug:empty{display:none}
+#sug button{text-align:left;padding:.55rem .8rem;border:1px solid var(--line);border-radius:10px;background:#fff}
