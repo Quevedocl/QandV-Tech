@@ -1,0 +1,9 @@
+{
+  "appId": "lat.qvtech.admin",
+  "appName": "QV Tech Admin",
+  "webDir": "www",
+  "server": {
+    "url": "https://qvtech.lat/admin/",
+    "cleartext": false
+  }
+}

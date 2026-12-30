@@ -1,0 +1,52 @@
+name: QV Tech Admin iOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependencias
+        working-directory: admin-ios
+        run: npm ci
+
+      - name: Sincronizar Capacitor
+        working-directory: admin-ios
+        run: npx cap sync ios
+
+      - name: Compilar aplicación
+        working-directory: admin-ios
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/QVTechAdmin.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Exportar IPA sin firma
+        run: |
+          mkdir -p output/Payload
+          cp -R "$RUNNER_TEMP/QVTechAdmin.xcarchive/Products/Applications/App.app" output/Payload/
+          cd output
+          zip -r QVTech-Admin.ipa Payload
+
+      - name: Guardar IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: QVTech-Admin-IPA
+          path: output/QVTech-Admin.ipa
+          retention-days: 7
