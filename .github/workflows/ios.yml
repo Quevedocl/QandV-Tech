@@ -1,0 +1,62 @@
+name: Compilar QV Tech NFC para iOS
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'nfc/**'
+      - '.github/workflows/ios.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nfc/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: nfc
+        run: npm ci
+
+      - name: Compilar web
+        working-directory: nfc
+        run: npm run build
+
+      - name: Preparar iOS
+        working-directory: nfc
+        run: npx cap sync ios
+
+      - name: Instalar CocoaPods
+        working-directory: nfc/ios/App
+        run: pod install
+
+      - name: Compilar aplicación
+        run: |
+          xcodebuild \
+            -workspace nfc/ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Crear IPA sin firmar
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          ditto -c -k --sequesterRsrc --keepParent Payload QVTech-NFC.ipa
+
+      - name: Guardar IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: QVTech-NFC-IPA
+          path: QVTech-NFC.ipa
