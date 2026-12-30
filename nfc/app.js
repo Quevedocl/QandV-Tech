@@ -1,4 +1,7 @@
 'use strict';
+/* App nativa: carga el adaptador antes que todo. En la web no se descarga.
+   Se mira el puente nativo: isNativePlatform() no existe hasta importar @capacitor/core. */
+if (window.webkit?.messageHandlers?.bridge || window.androidBridge) await import('./nativo.js');
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -98,7 +101,8 @@ function records(t, d) {
 }
 
 /* ---------- NFC ---------- */
-const hasNFC = 'NDEFReader' in window;
+/* En la app nativa, nativo.js define NDEFReader sobre el NFC del teléfono; en la web es Web NFC */
+let hasNFC = 'NDEFReader' in window;
 let ctrl = null, demoRun = null;
 
 function sheet(state, title, text) {
@@ -122,7 +126,7 @@ const fail = e => {
 };
 function canUse() {
   if (cfg.demo || hasNFC) return true;
-  fail({ message:'Este navegador no tiene NFC. Usa Chrome en Android, o activa el modo demo en Perfil.' });
+  fail({ message: window.QVNative ? 'Este dispositivo no tiene NFC disponible.' : 'Este navegador no tiene NFC. Usa Chrome en Android, o activa el modo demo en Perfil.' });
   return false;
 }
 
@@ -137,7 +141,7 @@ async function read(onDone) {
     const r = new NDEFReader();
     await r.scan({ signal: ctrl.signal });
     r.onreading = ({ message, serialNumber }) => finish([...message.records].map(decode), serialNumber);
-    r.onreadingerror = () => fail({ message:'No pude leer esta etiqueta. Puede no ser NDEF.' });
+    r.onreadingerror = e => fail(e?.message ? e : { message:'No pude leer esta etiqueta. Puede no ser NDEF.' });
   } catch (e) { fail(e); }
 }
 function decode(rec) {
@@ -172,7 +176,11 @@ async function operate(op, label, detail, after) {
     await op(r, mine.signal);
     done();
     setTimeout(() => mine.abort(), 2500);
-  } catch (e) { if (e.name !== 'AbortError') fail(e); }
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    if (window.QVNative) ctrl?.abort(); /* cierra la ventana NFC para que se vea el error */
+    fail(e);
+  }
 }
 const writeTag = (recs, detail, label = 'Grabar etiqueta', after) =>
   operate((r, signal) => r.write({ records: recs }, { signal }), label, detail, after);
@@ -266,7 +274,7 @@ $('#batchTool').onclick = () => {
 };
 
 /* Contraseña: solo en la app nativa */
-if (window.QVNative) {
+if (window.QVNative?.passwords) {
   $('#security').hidden = false;
   $('#key').oninput = e => QVNative.setKey(e.target.value);
   const withKey = (method, label) => () => {
@@ -287,6 +295,7 @@ function banner() {
   const w = $('#warn');
   w.style.display = cfg.demo || !hasNFC ? 'block' : 'none';
   w.textContent = cfg.demo ? 'Modo demo activo: no se lee ni se graba ninguna etiqueta real.'
+    : window.QVNative ? 'Este dispositivo no tiene NFC disponible.'
     : 'Este navegador no puede usar NFC. Para leer y grabar abre la app en Chrome para Android.';
 }
 $('#demo').checked = cfg.demo;
@@ -312,4 +321,20 @@ $('#importFile').onchange = async e => {
 $('#wipe').onclick = () => { if (confirm('¿Borrar todo el historial?')) { hist = []; save('hist', hist); } };
 
 banner();
+window.QVNative?.available().then(ok => { hasNFC = ok; banner(); }).catch(() => {});
 if (!window.QVNative && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* Solo vertical. La app nativa se bloquea en Info.plist. En la web se intenta el bloqueo
+   (app instalada en Android) y, donde el navegador no lo permite, se pide girar el teléfono. */
+if (!window.QVNative) {
+  const turn = $('#rotate');
+  const check = () => {
+    const type = screen.orientation?.type; /* orientación del equipo: no cambia al abrir el teclado */
+    const landscape = type ? type.startsWith('landscape') : Math.abs(window.orientation) === 90;
+    turn.hidden = !(landscape && matchMedia('(pointer: coarse)').matches);
+  };
+  screen.orientation?.lock?.('portrait').catch(() => {});
+  screen.orientation?.addEventListener('change', check);
+  addEventListener('orientationchange', check);
+  check();
+}

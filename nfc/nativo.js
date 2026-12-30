@@ -1,20 +1,22 @@
-'use strict';
-/* Solo actúa dentro de la app nativa (Capacitor). En la web no hace nada.
-   Imita la interfaz NDEFReader de Web NFC usando el plugin nativo y agrega
-   contraseña para chips NTAG213 / 215 / 216. */
-(() => {
-  const cap = window.Capacitor;
-  if (!cap?.isNativePlatform?.()) return;
-  const Nfc = window.capacitorExports.registerPlugin('CapacitorNfc');
-  const ios = cap.getPlatform() === 'ios';
+/* Adaptador para la app nativa. app.js lo carga solo dentro de Capacitor.
+   Imita NDEFReader (Web NFC):
+   - iPhone: plugin propio QvNfc (ios/App/App/QvNfcPlugin.swift), con contraseña NTAG213/215/216.
+   - Android: @capgo/capacitor-nfc (sin contraseña: la versión 7 no envía comandos directos). */
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { CapacitorNfc } from '@capgo/capacitor-nfc';
+
+{
+  const ios = Capacitor.getPlatform() === 'ios';
+  const Ios = registerPlugin('QvNfc');
   const enc = new TextEncoder();
   const CHIPS = { 0x0F:{ cfg:0x29, size:144 }, 0x11:{ cfg:0x83, size:504 }, 0x13:{ cfg:0xE3, size:888 } };
   const PREFIX = ['', 'http://www.', 'https://www.', 'http://', 'https://', 'tel:', 'mailto:'];
   const error = (message, name = 'Error') => Object.assign(new Error(message), { name });
   let clave = ''; /* solo en memoria: nunca se guarda */
+  let stopCurrent = async () => {};
 
   /* ---------- Comandos del chip ---------- */
-  const send = async data => (await Nfc.transceive({ data, tech:'nfcA' })).response;
+  const send = async data => (await Ios.transceive({ data })).response;
   const readPage = async p => {
     const r = await send([0x30, p]);
     if (r.length < 16) throw error('No se pudo leer el chip. Acércalo de nuevo.');
@@ -108,20 +110,22 @@
     if (r.tnf === 2) return rec('mime', p, { mediaType: type });
     return rec(type || 'unknown', p);
   }
-  function tlv(records) {
-    const msg = records.flatMap((r, i) => {
+  const ndefBytes = records => records.flatMap((r, i) => {
       const short = r.payload.length < 256, n = r.payload.length;
       const head = r.tnf | (i === 0 ? 0x80 : 0) | (i === records.length - 1 ? 0x40 : 0) | (short ? 0x10 : 0);
       return [head, r.type.length, ...(short ? [n] : [n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255]), ...r.type, ...r.payload];
-    });
+  });
+  function tlv(records) {
+    const msg = ndefBytes(records);
     const len = msg.length < 255 ? [msg.length] : [0xFF, msg.length >> 8, msg.length & 255];
     return [0x03, ...len, ...msg, 0xFE];
   }
 
   async function writeTag(records, tag) {
     const native = records.map(toNative);
+    if (!ios) return CapacitorNfc.write({ records: native, allowFormat: true });
     const chip = await chipInfo();
-    if (!chip) return Nfc.write({ records: native }); /* otros chips: escritura normal */
+    if (!chip) return Ios.write({ data: ndefBytes(native) }); /* otros chips */
     const bytes = tlv(native);
     if (bytes.length > chip.size) throw error('El contenido no cabe en esta tarjeta.');
     if (chip.locked) await auth(clave, tag.id);
@@ -135,26 +139,42 @@
   /* ---------- Reemplazo de NDEFReader ---------- */
   class NativeReader {
     async scan({ signal } = {}) {
-      this.signal = signal;
+      await stopCurrent(); /* nunca dos sesiones ni listeners duplicados */
       const handles = [];
-      let seen, failed;
+      let seen, failed, active = true;
       this.next = new Promise((res, rej) => { seen = res; failed = rej; });
       this.next.catch(() => {});
-      const stop = () => {
-        handles.forEach(h => h.remove());
+      let stopping; /* quien llame espera a que la sesión termine de cerrarse */
+      const stop = () => stopping ||= (async () => {
+        active = false;
         failed(error('Cancelado', 'AbortError'));
-        Nfc.stopScanning().catch(() => {});
-      };
-      handles.push(await Nfc.addListener('nfcEvent', ({ tag }) => {
+        await Promise.all(handles.map(h => h.remove()));
+        await (ios ? Ios.stop() : CapacitorNfc.stopScanning()).catch(() => {});
+      })();
+      stopCurrent = stop;
+      const onTag = tag => {
+        if (!active) return;
         seen(tag);
         this.onreading?.({
           message: { records: (tag.ndefMessage || []).map(fromNative) },
           serialNumber: (tag.id || []).map(b => b.toString(16).padStart(2, '0')).join(':')
         });
-      }));
-      handles.push(await Nfc.addListener('nfcSessionEnd', () => failed(error('Se cerró la lectura NFC. Intenta de nuevo.'))));
+      };
+      if (ios) {
+        handles.push(await Ios.addListener('tag', onTag));
+        handles.push(await Ios.addListener('sessionEnd', ({ reason }) => {
+          const e = error({ userCancelled:'Lectura cancelada.', sessionTimeout:'Se acabó el tiempo. Intenta de nuevo.' }[reason] || 'Se cerró la lectura NFC. Intenta de nuevo.');
+          failed(e);
+          this.onreadingerror?.(e);
+        }));
+      } else handles.push(await CapacitorNfc.addListener('nfcEvent', ({ tag }) => onTag(tag)));
       signal?.addEventListener('abort', stop, { once:true });
-      await Nfc.startScanning({ iosSessionType:'tag', invalidateAfterFirstRead:false, alertMessage:'Acerca la tarjeta' });
+      try {
+        await (ios ? Ios.start({ alertMessage:'Acerca la tarjeta' }) : CapacitorNfc.startScanning());
+      } catch (e) {
+        await stop();
+        throw error('No se pudo iniciar el NFC. En iPhone la app debe estar firmada con el permiso NFC (cuenta Apple Developer de pago). Detalle: ' + e.message);
+      }
     }
     async run(action) {
       const tag = await this.next;
@@ -166,16 +186,19 @@
     }
     write({ records }) { return this.run(tag => writeTag(records, tag)); }
     makeReadOnly() {
-      return this.run(async tag => {
-        const chip = await chipInfo();
-        if (chip?.locked) throw error('Quita la contraseña antes de bloquear para siempre.');
-        await Nfc.makeReadOnly();
-      });
+      if (ios) return Promise.reject(error('En iPhone esta app no puede bloquear etiquetas.'));
+      return this.run(() => CapacitorNfc.makeReadOnly());
     }
     protect(key) { return this.run(tag => protect(key, tag)); }
     unprotect(key) { return this.run(tag => unprotect(key, tag)); }
   }
 
   window.NDEFReader = NativeReader;
-  window.QVNative = { setKey: k => { clave = k; } };
-})();
+  window.QVNative = {
+    passwords: ios,
+    setKey: k => { clave = k; },
+    available: async () => ios
+      ? (await Ios.isAvailable()).available
+      : (await CapacitorNfc.getStatus()).status === 'NFC_OK'
+  };
+}

@@ -49,10 +49,18 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Crear IPA sin firmar
+      - name: Crear IPA con firma provisional (hay que volver a firmarla al instalar)
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          # La firma ad-hoc deja el permiso NFC escrito en la app para la firma final
+          for f in Payload/App.app/Frameworks/*.framework; do codesign --force --sign - "$f"; done
+          codesign --force --sign - --entitlements nfc/ios/App/App/App.entitlements Payload/App.app
+          codesign -d --entitlements - Payload/App.app | grep nfc.readersession
+          /usr/libexec/PlistBuddy -c 'Print :NFCReaderUsageDescription' Payload/App.app/Info.plist
+          grep -rq QvNfc Payload/App.app/public/assets
+          ! /usr/libexec/PlistBuddy -c 'Print :UISupportedInterfaceOrientations' Payload/App.app/Info.plist | grep -q Landscape
+          nm Payload/App.app/App | grep -q QvNfcPlugin || strings Payload/App.app/App | grep -q QvNfcPlugin
           ditto -c -k --sequesterRsrc --keepParent Payload QVTech-NFC.ipa
 
       - name: Guardar IPA

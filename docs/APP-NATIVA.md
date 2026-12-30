@@ -1,35 +1,21 @@
-# App nativa (NFC con contraseña)
+# App nativa (NFC)
 
-Requisitos: Node 22 o superior. Android Studio para Android. Para iPhone, un Mac con Xcode y cuenta de desarrollador de Apple.
+El proyecto está en `nfc/` (Capacitor 7). La IPA la genera `.github/workflows/ios.yml`.
 
-## Android
-    npm install
-    npm run preparar
-    npx cap add android      (solo la primera vez)
-    npm run sync
-    npx cap open android     (conecta el teléfono y pulsa Run)
+    cd nfc
+    npm ci
+    npm run build
+    npx cap sync ios
 
-Si la app no detecta NFC, confirma que `android/app/src/main/AndroidManifest.xml` tenga
-`<uses-permission android:name="android.permission.NFC" />`.
+- iPhone usa el plugin propio `ios/App/App/QvNfcPlugin.swift`.
+- Android nativo usa `@capgo/capacitor-nfc` (sin contraseña).
+- La web usa Web NFC.
 
-## iPhone
-    npx cap add ios          (solo la primera vez)
-    npm run sync
-    npx cap open ios
-
-En Xcode: agrega la capacidad "Near Field Communication Tag Reading", revisa que el
-entitlement incluya el formato `TAG` y añade `NFCReaderUsageDescription` en Info.plist.
-
-## Uso
-Herramientas > Contraseña de la tarjeta. Para regrabar una tarjeta protegida,
-escribe antes la contraseña en esa misma pantalla.
+## Firma
+Apple exige una cuenta Apple Developer de pago para "NFC Tag Reading". Firma la IPA con un
+perfil para `lat.qvtech.nfc` que tenga esa capacidad.
 
 ## Límites
-- La clave del chip se calcula a partir de tu contraseña y el número de serie, así que
-  otras apps (como NFC Tools) no podrán desbloquearla con el texto que escribiste.
-- Si olvidas la contraseña, no se puede recuperar.
-- Proteger no impide leer ni copiar el contenido.
-- En iPhone no se puede usar "Bloquear" (solo lectura permanente).
+- Contraseña solo en iPhone, con NTAG213, 215 y 216. Si la olvidas no se recupera.
+- En iPhone no se bloquean etiquetas.
 - "Exportar respaldo" no está adaptado a la app nativa.
-
-Después de cambiar la web, ejecuta `npm run sync`.
