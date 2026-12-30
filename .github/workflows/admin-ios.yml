@@ -20,6 +20,14 @@ jobs:
         working-directory: admin-ios
         run: npm ci
 
+      - name: Verificar Node y Capacitor
+        working-directory: admin-ios
+        run: |
+          which node
+          node -v
+          npm -v
+          npx cap --version
+
       - name: Sincronizar Capacitor
         working-directory: admin-ios
         run: npx cap sync ios
